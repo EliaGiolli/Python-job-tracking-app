@@ -1,0 +1,12 @@
+# Credenziali e configurazione locale
+.env
+
+# Ambiente virtuale
+.venv/
+
+# Foto scaricate dal telefono
+/Camera/
+
+# Cache di Python
+__pycache__/
+*.pyc
