@@ -13,16 +13,24 @@ type WorkModeType = Literal['onsite', 'hybrid', 'remote'] # Literal[] is quite t
 type JobSource = Literal['LinkedIn', 'Indeed', 'other']
 type JobStatus = Literal['saved', 'applied', 'interview', 'offer', 'rejected']
 # SQLmodel class for the "Job" table
-class Job(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
+
+class JobBase(SQLModel):
     job_title: str = Field(index=True)
     company: str = Field(index=True)
     city: str = Field(index=True)
-    applied_at: str | None = Field(index=True)
+    applied_at: None | str = Field(index=True, default=None)
     # "sa_type is mandatory here" because otherwise SQLmodel would complain with a TypeError
     mode: WorkModeType = Field(sa_type=String, index=True) 
     source: JobSource = Field(sa_type=String, index=True)
     status: JobStatus = Field(sa_type=String, index=True)
+
+# without "table=true" SQLModel classes are Pydantic models that validates incoming data
+class JobCreate(JobBase):
+    pass
+
+class Job(JobBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
 
 # Engine and connection to the database
 # A SQLModel engine is what holds the connections to the database.
@@ -59,16 +67,17 @@ app = FastAPI(dependencies=[Depends(create_db_tables, scope="lifespan")])
 @app.get('/health', status_code=status.HTTP_200_OK, response_model=HealthCheck)
 def health_check_route() -> HealthCheck: # the -> is the equivalent of ":" in TypeScript for the return type
     """This function returns a JSON payload with the status code"""
-    return HealthCheck(status)
+    return HealthCheck()
 
 # Jobs endpoints
 
 @app.post('/jobs/')
-def create_job(job: Job, session:SessionDep) -> Job:
-    session.add(job)
+def create_job(job: JobCreate, session:SessionDep) -> Job:
+    validated_job = Job.model_validate(job)
+    session.add(validated_job)
     session.commit()
-    session.refresh(job)
-    return job
+    session.refresh(validated_job)
+    return validated_job
 
 @app.get('/jobs/')
 def get_all_jobs(
@@ -83,7 +92,7 @@ def get_all_jobs(
     ).all()
     return jobs
 
-@app.get('/jobs/{job.id}')
+@app.get('/jobs/{job_id}')
 def get_one_job(session:SessionDep, job_id: int) -> Job:
     job = session.get(Job, job_id)
     if not job:
