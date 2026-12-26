@@ -1,8 +1,9 @@
 [project]
 name = "jobtracker"
 version = "0.1.0"
-readme: "README.md"
+readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.168.5",
+    "sqlmodel>=0.0.53",
 ]
