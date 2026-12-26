@@ -89,7 +89,3 @@ def get_one_job(session:SessionDep, job_id: int) -> Job:
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
-
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
