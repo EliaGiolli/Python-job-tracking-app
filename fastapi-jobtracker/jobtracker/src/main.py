@@ -61,6 +61,35 @@ def health_check_route() -> HealthCheck: # the -> is the equivalent of ":" in Ty
     """This function returns a JSON payload with the status code"""
     return HealthCheck(status)
 
+# Jobs endpoints
+
+@app.post('/jobs/')
+def create_job(job: Job, session:SessionDep) -> Job:
+    session.add(job)
+    session.commit()
+    session.refresh(job)
+    return job
+
+@app.get('/jobs/')
+def get_all_jobs(
+    session: SessionDep, 
+    offset: int = 0, 
+    limit: Annotated[int, Query(le=10)] = 10
+) -> list[Job]:
+    jobs = session.exec(
+        select(Job)
+        .offset(offset)
+        .limit(limit)
+    ).all()
+    return jobs
+
+@app.get('/jobs/{job.id}')
+def get_one_job(session:SessionDep, job_id: int) -> Job:
+    job = session.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
