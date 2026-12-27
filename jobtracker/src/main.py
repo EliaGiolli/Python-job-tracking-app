@@ -31,6 +31,19 @@ class JobCreate(JobBase):
 class Job(JobBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
 
+class JobUpdate(JobBase):
+    """
+    Every field here is optional because the user can choose whichever value to update
+    So the default value is None 
+    """
+    job_title: str | None = Field(index=True, default=None)
+    company: str | None = Field(index=True, default=None)
+    city: str | None = Field(index=True, default=None)
+    applied_at: None | str = Field(index=True, default=None)
+    mode: WorkModeType | None = Field(sa_type=String, index=True, default=None) 
+    source: JobSource | None = Field(sa_type=String, index=True, default=None)
+    status: JobStatus | None = Field(sa_type=String, index=True, default=None)
+
 
 # Engine and connection to the database
 # A SQLModel engine is what holds the connections to the database.
@@ -98,3 +111,30 @@ def get_one_job(session:SessionDep, job_id: int) -> Job:
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+
+@app.delete('/jobs/{job_id}')
+def delete_job(job_id:int, session:SessionDep) -> Job:
+    job = session.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    session.delete(job)
+    session.commit()
+    return { "ok": True }
+
+
+@app.patch('/job/{job_id}', response_model=JobCreate)
+def update_job(job_id:int, session:SessionDep, job:JobUpdate) -> Job:
+    """ 
+        we get a dict with all the data sent by the client, only the data sent by the client, 
+        excluding any values that would be there just for being the default values.
+    """
+    job_db = session.get(Job, job_id)
+    if not job_db:
+        raise HTTPException(status_code=404, detail="Job not found")
+    # exclude_unset excludes value that have not been explicitly set
+    job_data = job.model_dump(exclude_unset=True)
+    job_db.sqlmodel_update(job_data)
+    session.add(job_db)
+    session.commit()
+    session.refresh(job_db)
+    return job_db
