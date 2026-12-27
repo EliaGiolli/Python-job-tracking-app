@@ -1,66 +1,99 @@
+<div align="center">
+
 # 💼 Job Tracker
 
-A small REST API to keep track of your job applications, built with **FastAPI** and **SQLModel** on top of a **SQLite** database.
+**A small REST API to keep track of your job applications.**
 
-> 🚧 Work in progress: you can create and read jobs. Updating and deleting are not implemented yet.
+[![Python](https://img.shields.io/badge/Python-3.13+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLModel](https://img.shields.io/badge/SQLModel-7E56C2?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://sqlmodel.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![uv](https://img.shields.io/badge/uv-DE5FE9?style=for-the-badge&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 
-## 🛠️ Tech stack
+[Getting started](#-getting-started) •
+[API](#-api) •
+[Architecture](#-architecture) •
+[Before and after](#-the-refactor-before-and-after)
 
-- 🐍 [Python](https://www.python.org/) 3.13+
-- ⚡ [FastAPI](https://fastapi.tiangolo.com/): web framework
-- 🗃️ [SQLModel](https://sqlmodel.tiangolo.com/): models and database access
-- 🪶 [SQLite](https://www.sqlite.org/): storage
-- 📦 [uv](https://docs.astral.sh/uv/): dependency management
+</div>
+
+---
+
+Job Tracker stores the jobs you save or apply to, and lets you create, read, update and delete them over HTTP. It is also a learning project: the code started as a single file and was then [refactored into layers](#-the-refactor-before-and-after).
 
 ## 🚀 Getting started
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) installed. Run these commands from the `jobtracker` folder (the one containing `pyproject.toml`).
-
-**1. Install the dependencies**
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Run every command from the `jobtracker` folder, the one containing `pyproject.toml`.
 
 ```bash
-uv sync
+uv sync               # install the dependencies
+uv run fastapi dev    # start the development server
 ```
 
-**2. Start the development server**
+The API is now available at <http://127.0.0.1:8000>. The app location is read from `[tool.fastapi]` in `pyproject.toml`, so there is no path to pass.
 
-```bash
-uv run fastapi dev src/main.py
-```
+> [!NOTE]
+> `database.db` and its tables are created on first startup, in the folder you run the command from. Starting the server from another folder creates a new, empty database there.
 
-The API is now available at <http://127.0.0.1:8000>. The `database.db` file and its tables are created automatically on first startup, in the folder you run the command from.
+<details>
+<summary><b>Use a custom port</b></summary>
 
-### ⚙️ Using a custom port (optional)
+<br>
 
-Copy `.env.example` to `.env`, set the port, and load the file when starting the server:
+Copy `.env.example` to `.env` and set the port:
 
 ```env
 PORT=8080
 ```
 
+Then load the file when starting the server:
+
 ```bash
-uv run --env-file .env fastapi dev src/main.py
+uv run --env-file .env fastapi dev
 ```
 
-## 📚 Interactive docs
+</details>
 
-With the server running:
+### Interactive docs
 
-- Swagger UI: <http://127.0.0.1:8000/docs>
-- ReDoc: <http://127.0.0.1:8000/redoc>
+With the server running, you can try every endpoint from the browser:
 
-## 🔌 Endpoints
+- **Swagger UI**: <http://127.0.0.1:8000/docs>
+- **ReDoc**: <http://127.0.0.1:8000/redoc>
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/health` | Health check |
-| `POST` | `/jobs/` | Create a job |
-| `GET` | `/jobs/` | List jobs, paginated with `offset` (default `0`) and `limit` (default and maximum `10`) |
-| `GET` | `/jobs/{job_id}` | Get one job by ID |
+> [!TIP]
+> Swagger fills the `PATCH` body with every field set to a placeholder such as `"string"`. Delete the fields you don't want to change, otherwise the placeholders are saved.
 
-### Example
+## 🔌 API
 
-**Request:** `POST /jobs/`
+| Method | Path | Description | Success |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Health check | `200` |
+| `POST` | `/jobs/` | Create a job | `201` and the new job |
+| `GET` | `/jobs/` | List jobs, paginated | `200` and a list |
+| `GET` | `/jobs/{job_id}` | Get one job | `200` and the job |
+| `PATCH` | `/jobs/{job_id}` | Update only the fields you send | `200` and the updated job |
+| `DELETE` | `/jobs/{job_id}` | Delete a job | `204`, no body |
+
+**Pagination:** `GET /jobs/` accepts `offset` (default `0`, minimum `0`) and `limit` (default `10`, from `1` to `10`). For example, `/jobs/?offset=10&limit=5` skips the first 10 jobs and returns up to 5.
+
+### Job fields
+
+| Field | Type | Required | Accepted values |
+| :--- | :--- | :---: | :--- |
+| `id` | integer | – | Generated by the database |
+| `job_title` | string | ✅ | Any text |
+| `company` | string | ✅ | Any text |
+| `city` | string | ✅ | Any text |
+| `applied_at` | string or `null` | – | Any text, no date format is enforced |
+| `mode` | string | ✅ | `onsite`, `hybrid`, `remote` |
+| `source` | string | ✅ | `LinkedIn`, `Indeed`, `other` |
+| `status` | string | ✅ | `saved`, `applied`, `interview`, `offer`, `rejected` |
+
+### Examples
+
+**Create a job** with `POST /jobs/`:
 
 ```json
 {
@@ -74,31 +107,153 @@ With the server running:
 }
 ```
 
-`applied_at` is optional. The response is the saved job, including the `id` generated by the database.
+**Move it to the interview stage** with `PATCH /jobs/1`. The other fields stay as they are:
 
-Invalid input, such as a `mode` outside the values listed below, is rejected with `422 Unprocessable Entity`.
+```json
+{ "status": "interview" }
+```
 
-## 🧾 Job fields
+### How `PATCH` treats missing and `null` fields
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | integer | Generated by the database, not part of the request |
-| `job_title` | string | |
-| `company` | string | |
-| `city` | string | |
-| `applied_at` | string or `null` | Optional. Free text, no date format is enforced |
-| `mode` | string | `onsite`, `hybrid`, `remote` |
-| `source` | string | `LinkedIn`, `Indeed`, `other` |
-| `status` | string | `saved`, `applied`, `interview`, `offer`, `rejected` |
+| Body | Meaning | Result |
+| :--- | :--- | :--- |
+| `{}` | Nothing to change | `200`, job unchanged |
+| `{"city": "Rome"}` | Change the city | `200`, only the city changes |
+| `{"applied_at": null}` | Clear an optional field | `200`, field cleared |
+| `{"city": null}` | Clear a required field | `422`, rejected |
 
-## 📁 Project structure
+### Errors
+
+| Status | When | Body |
+| :--- | :--- | :--- |
+| `404` | No job has that `id` | `{"detail": "Job not found"}` |
+| `422` | The input is not valid | `detail` lists each invalid field and the reason |
+
+## 🧱 Architecture
+
+Each layer has one responsibility and only calls the one below it.
+
+```mermaid
+flowchart TD
+    Client([Client]) -->|HTTP request| Router
+    Router["<b>routers/</b><br>paths, status codes, input"] --> Service["<b>services/</b><br>queries and job logic"]
+    Service --> DB[(SQLite)]
+    Service -.->|JobNotFoundError| Handler["<b>main.py</b><br>exception handler"]
+    Handler -.->|404| Client
+```
+
+| Layer | Responsibility |
+| :--- | :--- |
+| `main.py` | Creates the app, includes the routers, turns `JobNotFoundError` into a `404` |
+| `routers/` | Everything about HTTP: paths, status codes, query parameters |
+| `services/` | Reads and writes jobs. Imports nothing from FastAPI |
+| `models/` | The `job` table and the shape of requests and responses |
+| `core/` | Database engine, table creation and the session dependency |
+
+**One model per purpose.** `JobBase` holds the shared fields, and three classes build on it:
+
+- `Job` is the database table and adds the `id`;
+- `JobCreate` validates the body of a `POST`;
+- `JobUpdate` validates the body of a `PATCH`: every field is optional, but required fields can't be set to `null`.
+
+**One session per request.** `SessionDep` opens a database session for each request and closes it at the end. Routers receive it from FastAPI and pass it to the service as a normal argument, so the service also works outside a web request, for example in a script.
+
+### Project structure
 
 ```text
 jobtracker/
 ├── src/
-│   ├── __init__.py
-│   └── main.py        # Models, database setup and endpoints
-├── .env.example       # Environment variables template
-├── pyproject.toml     # Project metadata and dependencies
-└── uv.lock            # Locked dependency versions
+│   ├── main.py                 # App, routers and exception handler
+│   ├── core/
+│   │   └── database.py         # Engine, tables and session
+│   ├── models/
+│   │   ├── health.py           # Health check response
+│   │   └── job.py              # Job table and validation models
+│   ├── routers/
+│   │   ├── health_router.py    # GET /health
+│   │   └── jobs_router.py      # /jobs endpoints
+│   └── services/
+│       └── job_service.py      # Job queries and JobNotFoundError
+├── .env.example                # Environment variables template
+├── pyproject.toml              # Metadata, dependencies and app entrypoint
+└── uv.lock                     # Locked dependency versions
 ```
+
+## 🔄 The refactor: before and after
+
+The first version kept models, database setup, queries and endpoints in a single `main.py` of about 140 lines. That was fine to start with, but every change touched the same file, and the "job not found" check was repeated in three endpoints.
+
+### Structure
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr valign="top"><td>
+
+```text
+src/
+└── main.py   # everything
+```
+
+</td><td>
+
+```text
+src/
+├── main.py      # app setup
+├── core/        # database
+├── models/      # data
+├── routers/     # HTTP
+└── services/    # logic
+```
+
+</td></tr>
+</table>
+
+### Code
+
+**Before**, the endpoint ran the query and also decided the HTTP error:
+
+```python
+# main.py
+@app.get('/jobs/{job_id}')
+def get_one_job(session: SessionDep, job_id: int) -> Job:
+    job = session.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+```
+
+**After**, each part has its own place:
+
+```python
+# routers/jobs_router.py: handles HTTP
+@router.get('/{job_id}', status_code=status.HTTP_200_OK)
+def get_one_job(session: SessionDep, job_id: int) -> Job:
+    return job_service.get_job(session, job_id)
+
+# services/job_service.py: finds the job
+def get_job(session: Session, job_id: int) -> Job:
+    job = session.get(Job, job_id)
+    if not job:
+        raise JobNotFoundError()
+    return job
+
+# main.py: translates the error into HTTP
+@app.exception_handler(JobNotFoundError)
+def job_not_found_handler(request: Request, exc: JobNotFoundError):
+    return JSONResponse(status_code=404, content={"detail": "Job not found"})
+```
+
+### Behavior
+
+The refactor was also a chance to fix some bugs. The table schema did not change, so existing databases keep working.
+
+| Request | Before | After |
+| :--- | :--- | :--- |
+| Create a job | `200` | `201 Created` |
+| Update a job | `PATCH /job/{job_id}`, response without `id` | `PATCH /jobs/{job_id}`, full job returned |
+| Set a required field to `null` | `500 Internal Server Error` | `422` naming the invalid field |
+| Delete a job | `200` with an empty job: `{"applied_at": null, "id": null}` | `204 No Content` |
+| List with `limit=-1` | Returned every job, bypassing the maximum of 10 | `422` |
+
+> [!WARNING]
+> Clients written for the first version must switch from `/job/{job_id}` to `/jobs/{job_id}` for updates, and expect `201` and `204` when creating and deleting.
