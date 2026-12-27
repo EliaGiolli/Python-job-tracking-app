@@ -1,0 +1,39 @@
+from typing import Literal
+from sqlmodel import SQLModel, Field
+from sqlalchemy import String
+
+
+type WorkModeType = Literal['onsite', 'hybrid', 'remote'] # Literal[] is quite the same as an Union Type
+type JobSource = Literal['LinkedIn', 'Indeed', 'other']
+type JobStatus = Literal['saved', 'applied', 'interview', 'offer', 'rejected']
+
+# SQLmodel class for the "Job" table
+class JobBase(SQLModel):
+    job_title: str = Field(index=True)
+    company: str = Field(index=True)
+    city: str = Field(index=True)
+    applied_at: None | str = Field(index=True, default=None)
+    # "sa_type is mandatory here" because otherwise SQLmodel would complain with a TypeError
+    mode: WorkModeType = Field(sa_type=String, index=True) 
+    source: JobSource = Field(sa_type=String, index=True)
+    status: JobStatus = Field(sa_type=String, index=True)
+
+# without "table=true" SQLModel classes are Pydantic models that validates incoming data
+class JobCreate(JobBase):
+    pass
+
+class Job(JobBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+class JobUpdate(JobBase):
+    """
+    Every field here is optional because the user can choose whichever value to update
+    So the default value is None 
+    """
+    job_title: str | None = Field(index=True, default=None)
+    company: str | None = Field(index=True, default=None)
+    city: str | None = Field(index=True, default=None)
+    applied_at: None | str = Field(index=True, default=None)
+    mode: WorkModeType | None = Field(sa_type=String, index=True, default=None) 
+    source: JobSource | None = Field(sa_type=String, index=True, default=None)
+    status: JobStatus | None = Field(sa_type=String, index=True, default=None)

@@ -1,0 +1,65 @@
+from src.core.database import SessionDep
+from src.models.job import Job, JobCreate, JobUpdate
+from typing import Annotated
+from fastapi import Query, HTTPException, APIRouter
+from sqlmodel import select
+
+router = APIRouter(
+    prefix="/jobs",
+    tags=["jobs"]
+)
+
+@router.post('/')
+def create_job(job: JobCreate, session:SessionDep) -> Job:
+    validated_job = Job.model_validate(job)
+    session.add(validated_job)
+    session.commit()
+    session.refresh(validated_job)
+    return validated_job
+
+@router.get('/')
+def get_all_jobs(
+    session: SessionDep, 
+    offset: int = 0, 
+    limit: Annotated[int, Query(le=10)] = 10
+) -> list[Job]:
+    jobs = session.exec(
+        select(Job)
+        .offset(offset)
+        .limit(limit)
+    ).all()
+    return jobs
+
+@router.get('/{job_id}')
+def get_one_job(session:SessionDep, job_id: int) -> Job:
+    job = session.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+
+@router.delete('/{job_id}')
+def delete_job(job_id:int, session:SessionDep) -> Job:
+    job = session.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    session.delete(job)
+    session.commit()
+    return { "ok": True }
+
+
+@router.patch('/{job_id}', response_model=JobCreate)
+def update_job(job_id:int, session:SessionDep, job:JobUpdate) -> Job:
+    """ 
+        we get a dict with all the data sent by the client, only the data sent by the client, 
+        excluding any values that would be there just for being the default values.
+    """
+    job_db = session.get(Job, job_id)
+    if not job_db:
+        raise HTTPException(status_code=404, detail="Job not found")
+    # exclude_unset excludes value that have not been explicitly set
+    job_data = job.model_dump(exclude_unset=True)
+    job_db.sqlmodel_update(job_data)
+    session.add(job_db)
+    session.commit()
+    session.refresh(job_db)
+    return job_db
