@@ -1,7 +1,7 @@
+from fastapi import Query, HTTPException, APIRouter, status
 from src.core.database import SessionDep
 from src.models.job import Job, JobCreate, JobUpdate
 from typing import Annotated
-from fastapi import Query, HTTPException, APIRouter
 from sqlmodel import select
 
 router = APIRouter(
@@ -9,7 +9,7 @@ router = APIRouter(
     tags=["jobs"]
 )
 
-@router.post('/')
+@router.post('/', status_code=status.HTTP_201_CREATED)
 def create_job(job: JobCreate, session:SessionDep) -> Job:
     validated_job = Job.model_validate(job)
     session.add(validated_job)
@@ -17,11 +17,11 @@ def create_job(job: JobCreate, session:SessionDep) -> Job:
     session.refresh(validated_job)
     return validated_job
 
-@router.get('/')
+@router.get('/', status_code=status.HTTP_200_OK)
 def get_all_jobs(
     session: SessionDep, 
-    offset: int = 0, 
-    limit: Annotated[int, Query(le=10)] = 10
+    offset: Annotated[int, Query(ge=0)] = 0, 
+    limit: Annotated[int, Query(ge=1, le=10)] = 10
 ) -> list[Job]:
     jobs = session.exec(
         select(Job)
@@ -30,24 +30,27 @@ def get_all_jobs(
     ).all()
     return jobs
 
-@router.get('/{job_id}')
+@router.get('/{job_id}', status_code=status.HTTP_200_OK)
 def get_one_job(session:SessionDep, job_id: int) -> Job:
     job = session.get(Job, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
 
-@router.delete('/{job_id}')
-def delete_job(job_id:int, session:SessionDep) -> Job:
+@router.delete('/{job_id}', status_code=status.HTTP_204_NO_CONTENT)
+def delete_job(job_id:int, session:SessionDep) -> None:
+    """ 
+        The function deletes a job and sends a status code of 204.
+        It doesn't return anything
+    """
     job = session.get(Job, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     session.delete(job)
     session.commit()
-    return { "ok": True }
 
 
-@router.patch('/{job_id}', response_model=JobCreate)
+@router.patch('/{job_id}', status_code=status.HTTP_200_OK)
 def update_job(job_id:int, session:SessionDep, job:JobUpdate) -> Job:
     """ 
         we get a dict with all the data sent by the client, only the data sent by the client, 

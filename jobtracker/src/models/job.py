@@ -1,7 +1,7 @@
-from typing import Literal
+from typing import Literal, Any
 from sqlmodel import SQLModel, Field
 from sqlalchemy import String
-
+from pydantic import field_validator
 
 type WorkModeType = Literal['onsite', 'hybrid', 'remote'] # Literal[] is quite the same as an Union Type
 type JobSource = Literal['LinkedIn', 'Indeed', 'other']
@@ -37,3 +37,15 @@ class JobUpdate(JobBase):
     mode: WorkModeType | None = Field(sa_type=String, index=True, default=None) 
     source: JobSource | None = Field(sa_type=String, index=True, default=None)
     status: JobStatus | None = Field(sa_type=String, index=True, default=None)
+
+    @field_validator('job_title', 'company', 'city', 'mode', 'source', 'status', mode='before')
+    @classmethod
+    def reject_null_fields(cls, value: Any):
+        """ 
+            This validator handles the case in which the client sends wrong data 
+            For example: if the client sends { city: null }, the db raises a 500 error which is incorrect
+            I want to address this and output an error message
+        """
+        if value is None:
+            raise ValueError("The field cannot be null")
+        return value
