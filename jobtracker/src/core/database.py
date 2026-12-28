@@ -1,6 +1,10 @@
 from sqlmodel import Session, create_engine, SQLModel
 from typing import Annotated
 from fastapi import Depends
+import logging
+
+# Uvicorn's logger: its messages are already shown in the terminal
+logger = logging.getLogger("uvicorn.error")
 
 # A SQLModel engine is what holds the connections to the database.
 sqlite_file_db_name = "database.db"
@@ -14,6 +18,7 @@ engine = create_engine(sqlite_url, connect_args=connect_args)
 # Creating the database tables
 def create_db_tables():
     SQLModel.metadata.create_all(engine)
+    logger.info("Database ready: %s", sqlite_file_db_name)
 
 # Session
 # Session stores the objects in memory and keeps track of any changes needed in the data, 

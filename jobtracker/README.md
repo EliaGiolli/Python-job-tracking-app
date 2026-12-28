@@ -33,6 +33,19 @@ uv run fastapi dev    # start the development server
 
 The API is now available at <http://127.0.0.1:8000>. The app location is read from `[tool.fastapi]` in `pyproject.toml`, so there is no path to pass.
 
+You can also start it from Python, through the `start()` function in `main.py`:
+
+```bash
+uv run python -m src.main
+```
+
+Either way, these two messages in the terminal mean that everything is up:
+
+```text
+Uvicorn running on http://127.0.0.1:8000
+Database ready: database.db
+```
+
 > [!NOTE]
 > `database.db` and its tables are created on first startup, in the folder you run the command from. Starting the server from another folder creates a new, empty database there.
 
@@ -51,6 +64,8 @@ Then load the file when starting the server:
 
 ```bash
 uv run --env-file .env fastapi dev
+# or
+uv run --env-file .env python -m src.main
 ```
 
 </details>
@@ -144,11 +159,11 @@ flowchart TD
 
 | Layer | Responsibility |
 | :--- | :--- |
-| `main.py` | Creates the app, includes the routers, turns `JobNotFoundError` into a `404` |
+| `main.py` | Creates the app, includes the routers, turns `JobNotFoundError` into a `404`, starts the server with `start()` |
 | `routers/` | Everything about HTTP: paths, status codes, query parameters |
 | `services/` | Reads and writes jobs. Imports nothing from FastAPI |
 | `models/` | The `job` table and the shape of requests and responses |
-| `core/` | Database engine, table creation and the session dependency |
+| `core/` | Database engine, table creation, the "database ready" log and the session dependency |
 
 **One model per purpose.** `JobBase` holds the shared fields, and three classes build on it:
 

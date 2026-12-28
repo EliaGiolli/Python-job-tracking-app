@@ -1,3 +1,5 @@
+import os
+import uvicorn
 from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 # DB setup
@@ -7,10 +9,8 @@ from src.routers import health_router
 from src.routers import jobs_router
 # Services
 from src.services.job_service import JobNotFoundError
-# Engine and connection to the database
 
-
-# Register create_db_and_tables as a lifespan dependency on the app. 
+# Register create_db_tables as a lifespan dependency on the app. 
 # FastAPI calls it once at startup, before serving requests.
 app = FastAPI(dependencies=[Depends(create_db_tables, scope="lifespan")])
 
@@ -18,6 +18,21 @@ app = FastAPI(dependencies=[Depends(create_db_tables, scope="lifespan")])
 def job_not_found_handler(request: Request, exc:JobNotFoundError):
     return JSONResponse(status_code=404, content={ "detail": "Job not found" })
 
-# Jobs endpoints
+# Health and jobs endpoints
 app.include_router(health_router.router)
 app.include_router(jobs_router.router)
+
+def start():
+    """Start the server, like app.listen() in Express"""
+    # "or" also covers an empty PORT= in the .env file
+    port = int(os.getenv("PORT") or 8000)
+    uvicorn.run(
+        "src.main:app", 
+        host="127.0.0.1", 
+        port=port, 
+        reload=True
+    )
+
+# True only when this file is run directly, not when it is imported
+if __name__ == '__main__':
+    start()
