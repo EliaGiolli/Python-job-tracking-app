@@ -5,7 +5,7 @@
 A small Python command-line app that keeps track of the time I spend studying foreign languages. The data is stored in a local CSV file managed with Pandas.
 
 > [!NOTE]
-> Work in progress. The app can already create, read and save the CSV. The `list` command is recognized but does not show the sessions yet, and `add`, `update` and `delete` are not available. See the [roadmap](#%EF%B8%8F-roadmap).
+> Work in progress. The `add` and `list` commands work, while `update` and `delete` are not available yet. See the [roadmap](#%EF%B8%8F-roadmap).
 
 ## 📋 Requirements
 
@@ -21,20 +21,40 @@ uv sync
 
 ## ▶️ Usage
 
-The `list` command accepts an optional language. For now it only prints the options it received:
+### Add a session
+
+```shell
+uv run main.py add --language German --reading 30 --notes "Farm der Tiere, Kapitel II"
+```
+
+Only the language is required:
+
+| Option | Short | Value | Default |
+|---|---|---|---|
+| `--language` | `-lg` | Language studied | required |
+| `--day` | `-d` | Date, as `YYYY-MM-DD` | today |
+| `--speaking` | `-s` | Minutes, from 0 up | `0` |
+| `--listening` | `-lt` | Minutes, from 0 up | `0` |
+| `--reading` | `-r` | Minutes, from 0 up | `0` |
+| `--writing` | `-w` | Minutes, from 0 up | `0` |
+| `--vocabulary` | `-v` | Minutes, from 0 up | `0` |
+| `--grammar` | `-g` | Minutes, from 0 up | `0` |
+| `--notes` | `-n` | Free text | empty |
+
+If a value is not valid, the app shows an error and does not change the file.
+
+### List the sessions
 
 ```shell
 uv run main.py list
 uv run main.py list --language German
 ```
 
-To load the data and print it:
+Each session is shown with its total time. The language filter ignores upper and lower case.
 
-```shell
-uv run python -c "from helpers.pandas_helpers import load_data; print(load_data())"
-```
+### First run
 
-The first run creates `data/studio.csv` from the initial data in `lib/pandas_const.py`. After that, the existing file is read and never replaced by the initial data.
+The first command creates `data/studio.csv` from the initial data in `lib/pandas_const.py`. After that, the existing file is read and never replaced by the initial data.
 
 ## 🗂️ Data
 
@@ -47,6 +67,8 @@ Each row is a study session for a single language:
 | `language` | Language studied |
 | `speaking`, `listening`, `reading`, `writing`, `vocabulary`, `grammar` | Minutes spent on each activity |
 | `notes` | Free text, can be empty |
+
+The total time is calculated by `list` and is not saved in the CSV.
 
 The CSV can be imported into Google Sheets to view the data. The `data/` folder is ignored by Git.
 
@@ -68,7 +90,7 @@ language-tracker/
 ## 🗺️ Roadmap
 
 - [x] Create, read and save the CSV
-- [ ] `list` and `add` commands
+- [x] `list` and `add` commands
 - [ ] `update` and `delete` commands
 - [ ] Totals by language and by week
 - [ ] Charts
