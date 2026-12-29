@@ -3,7 +3,7 @@ import pandas as pd
 seed_df = pd.DataFrame(
     {
         "id": [1,2,3,4,5,6],
-        "day": "2026/12/28",
+        "day": "2026-12-28",
         "language": ["English","Russian","Spanish","German", "Japanese", "Chinese"],
         "speaking": [0,0,0,0,0,0],
         "listening": [20,5,0,10,0,10],
