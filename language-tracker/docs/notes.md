@@ -87,6 +87,30 @@ To add a command I always repeat the same two steps:
 
 In this project `list` is like `menu` and `add` is like `order`.
 
+### Positional arguments
+```py
+order_parser.add_argument("id", type=int)
+```
+A name without dashes is a positional argument: it is required and I type only its value, like the `7` in `update 7`.
+
+### Checking a value with type
+`type` also accepts a function of mine. It receives the typed text and returns the final value.
+
+```py
+def slices(text):
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("order at least one slice")
+    return number
+
+order_parser.add_argument("--slices", type=slices, default=8)
+```
+- I write `type=slices` without parentheses: argparse calls the function
+- argparse shows my message only with `ArgumentTypeError`. With `ValueError` it writes a generic one
+- `type` is also applied to the `default` when it is a string
+
+### Defaults in add and update
+`add` uses `default=0`, `update` has no default. In this way an option that is not typed is `None`, and `update` knows that it must not change that column.
 
 ## Pandas
 ### pandas.DataFrame.to_csv()
@@ -128,13 +152,76 @@ df["total"] = df[ACTIVITIES].sum(axis=1)
 - `axis=1` sums along the row. The default `axis=0` sums each column
 - the new column exists only in memory: it reaches the CSV only if I save the table
 
+### Adding a row
+[pandas - concat](https://pandas.pydata.org/docs/reference/api/pandas.concat.html)
+```py
+df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
+```
+`new_row` is a dictionary. The columns are matched by name, so their order doesn't matter. `concat` always adds a row: it can't change an existing one.
+
+### Changing some cells
+[pandas - DataFrame.loc](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html)
+```py
+df.loc[df["id"] == 7, "reading"] = 45
+```
+`df.loc[rows, column]` changes only the chosen cells.
+
+### Deleting a row
+```py
+df = df[df["id"] != 7]
+```
+I keep all the rows except that one, then I save the table.
+
+### Checking if a value is in a column
+`7 in df["id"].values`. Without `.values`, `in` looks in the row index and not in the values.
+
 ### Printing the whole table
 `print(df)` can hide some columns with `...`. `print(df.to_string(index=False))` shows them all, without the row index.
 
 ### Seed
 Initial data used only the first time, when the CSV doesn't exist yet. `load_data()` checks the file, not the seed: the seed is always there because it's written in the code.
 
+## Python basics
+### Variables in if and else
+If I use a variable after an `if/else`, it needs a value in both branches, otherwise: `UnboundLocalError`. Only one branch runs, so using the same name twice is not a problem.
+
+### Empty values
+- a dictionary, a list or a string: `if not changes:`
+- a DataFrame: `if df.empty:`
+- `if value is not None:` is different from `if value:`, because `0` and `""` count as false
+
+### getattr()
+`getattr(args, "reading")` is the same as `args.reading`. It is useful when the name is in a variable, for example inside a `for`.
+
+### Asking again until the answer is valid
+```py
+def ask_age():
+    while True:
+        text = input("Age: ").strip()
+        try:
+            return int(text)
+        except ValueError:
+            print("Type a whole number")
+```
+- `while True` repeats forever
+- `return` leaves the function, so also the loop
+- `break` leaves only the loop
+- `continue` skips the rest and starts the loop again
+- one function for each question avoids too many nested loops
+
+### Dates
+[Python - datetime.date](https://docs.python.org/3/library/datetime.html#date-objects)
+- `from datetime import date`
+- `date.today().isoformat()` is today as text, like `2026-12-30`
+- `date.fromisoformat(text)` raises a `ValueError` if the date is not valid
+
 ## Project structure
+### lib and helpers
+Python has no fixed rule. In this project `lib/` contains what depends on a library, like reading and saving the CSV with Pandas. `helpers/` contains the commands, the questions and the fixed values.
+
+### Sharing code
+`add` and `log` collect the data in different ways, but both call `save_session()`. If I change how a session is saved, I do it in one place.
+
 ### main()
 [Python - `__main__`](https://docs.python.org/3/library/__main__.html)
 ```py

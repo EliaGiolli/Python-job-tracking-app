@@ -117,12 +117,23 @@ language-tracker/
 
 ## 🗺️ Roadmap
 
+### v1: manage the sessions
+
 - [x] Create, read and save the CSV
 - [x] `list` and `add` commands
 - [x] `update` and `delete` commands
 - [x] `log` command, to add sessions step by step
-- [ ] Totals by language and by week
-- [ ] Charts
+
+### v2: totals
+
+- [ ] New command to show the totals
+- [ ] Total time by language
+- [ ] Total time by week
+- [ ] Clear message when there are no sessions
+
+### v3: charts
+
+- [ ] Charts based on the saved data
 
 ## 🛠️ Built with
 

@@ -59,6 +59,16 @@ Il 28/12/2026 ho studiato 1 ora di Tedesco:
 2. **v2:** totali per lingua e per settimana
 3. **v3, solo se possibile:** grafici elaborati con i dati
 
+### Task della v2
+- [ ] Decidere il nome del comando (proposta: `stats`)
+- [ ] Decidere quando inizia la settimana (proposta: da lunedì a domenica)
+- [ ] Aggiungere il comando in `build_parser()` e in `main.py`
+- [ ] Mostrare il tempo totale per lingua
+- [ ] Mostrare il tempo totale per settimana
+- [ ] Mostrare un messaggio chiaro se non ci sono sessioni
+- [ ] Calcolare i totali senza salvarli nel CSV
+- [ ] Aggiornare `README.md` e `notes.md`
+
 ## Tecnologie
 - Python
 - Pandas
