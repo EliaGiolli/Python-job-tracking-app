@@ -1,11 +1,13 @@
 # 🗣️ Language Tracker
 
-![Python](https://img.shields.io/badge/python-3.13%2B-blue)
+![Python](https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-3.1%2B-150458?logo=pandas&logoColor=white)
+![uv](https://img.shields.io/badge/uv-package%20manager-DE5FE9?logo=uv&logoColor=white)
 
 A small Python command-line app that keeps track of the time I spend studying foreign languages. The data is stored in a local CSV file managed with Pandas.
 
 > [!NOTE]
-> The `add`, `list`, `update` and `delete` commands work. Totals and charts are still to come. See the [roadmap](#%EF%B8%8F-roadmap).
+> The `add`, `log`, `list`, `update` and `delete` commands work. Totals and charts are still to come. See the [roadmap](#%EF%B8%8F-roadmap).
 
 ## 📋 Requirements
 
@@ -42,6 +44,14 @@ Only the language is required:
 | `--notes` | `-n` | Free text | empty |
 
 If a value is not valid, the app shows an error and does not change the file.
+
+### Add sessions step by step
+
+```shell
+uv run main.py log
+```
+
+The app asks for the language, the day, the minutes of each activity and the notes. Press Enter to keep the default value. Each session is saved as soon as it is complete, then the app asks for the next one: type `stop` as the language to finish.
 
 ### List the sessions
 
@@ -94,8 +104,10 @@ The CSV can be imported into Google Sheets to view the data. The `data/` folder 
 language-tracker/
 ├── main.py                    # reads the command and calls its function
 ├── helpers/
+│   ├── activities_const.py    # list of the activities
 │   ├── argparser_helpers.py   # commands and options
 │   ├── command_helpers.py     # one function for each command
+│   ├── input_helpers.py       # questions asked by log
 │   ├── pandas_helpers.py      # load and save the CSV
 │   └── path_const.py          # path of the CSV
 ├── lib/
@@ -108,6 +120,7 @@ language-tracker/
 - [x] Create, read and save the CSV
 - [x] `list` and `add` commands
 - [x] `update` and `delete` commands
+- [x] `log` command, to add sessions step by step
 - [ ] Totals by language and by week
 - [ ] Charts
 

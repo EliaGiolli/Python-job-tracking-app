@@ -1,19 +1,11 @@
 from helpers.pandas_helpers import load_data, save_data
+from helpers.activities_const import ACTIVITIES
 import pandas as pd
+from helpers.input_helpers import ask_session
 
-
-ACTIVITIES = [
-    "speaking", 
-    "listening", 
-    "reading", 
-    "writing", 
-    "vocabulary", 
-    "grammar"
-]
-
-# Functions for the argparser
-def add_rows(args):
-    """Add a new session at the end of the table."""
+# used by both add and log
+def save_session(session):
+    """Give the session a new id and add it to the CSV."""
     df = load_data()
 
     # new id: 1 if the table is empty, otherwise the highest id + 1
@@ -21,9 +13,19 @@ def add_rows(args):
         new_id = 1
     else:
         new_id = df["id"].max() + 1
-    # new_row: a dictionary with all the columns
+    session["id"] = new_id
+
+    # add the row to the table
+    df = pd.concat([df, pd.DataFrame([session])], ignore_index=True)
+    # save, then print a confirmation
+    save_data(df)
+    print(f"Session {new_id} added")
+
+# ADD
+def add_rows(args):
+    """Add a new session at the end of the table."""
+    # new_row: a dictionary with all the columns except the id
     new_row = {
-        "id": new_id,
         "day": args.day,
         "language": args.language,
         "speaking": args.speaking,
@@ -34,14 +36,11 @@ def add_rows(args):
         "grammar": args.grammar,
         "notes": args.notes
     }
-    # add the row to the table
-    df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
-    # save, then print a confirmation
-    save_data(df)
-    print(f"Session {new_id} added")
+    save_session(new_row)
 
+# LIST
 def list_rows(args):
-    """ Shwow the sessions with their total time"""
+    """Show the sessions with their total time"""
     df = load_data()
 
     # keep only the rows with the provided language
@@ -57,7 +56,7 @@ def list_rows(args):
     # print out the table
     print(df.to_string(index=False))
 
-
+# UPDATE
 def update_rows(args):
     """Change only the fields typed by the user."""
     df = load_data()
@@ -83,6 +82,7 @@ def update_rows(args):
     save_data(df)
     print("The changes are successfully saved")
 
+# DELETE
 def delete_rows(args):
     """Delete a session after asking for confirmation."""
     df = load_data()
@@ -105,3 +105,20 @@ def delete_rows(args):
     df = df[df["id"] != args.id]
     save_data(df)
     print(f"Session {args.id} deleted")
+
+# LOG
+def log_rows():
+    """Ask for new sessions until the user types stop."""
+    while True:
+        language = input("Language (or stop): ").strip()
+
+        if language.lower() == "stop":
+            break
+
+        if not language:
+            print("The language is required")
+            continue
+
+        save_session(ask_session(language))
+
+    print("Bye")

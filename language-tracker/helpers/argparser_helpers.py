@@ -38,6 +38,9 @@ def build_parser():
     # DELETE
     delete_subparser = subparser.add_parser("delete", help="delete a study session")
     delete_subparser.add_argument("id", type=int)
+
+    # LOG
+    subparser.add_parser("log", help="add sessions step by step")
       
     return parser
 

@@ -1,5 +1,5 @@
 from helpers.argparser_helpers import build_parser
-from helpers.command_helpers import list_rows, add_rows, update_rows, delete_rows
+from helpers.command_helpers import list_rows, add_rows, update_rows, delete_rows, log_rows
 
 
 def main():
@@ -13,6 +13,9 @@ def main():
         update_rows(args)
     elif args.command == "delete":
         delete_rows(args)
+    elif args.command == "log":
+        log_rows()
+
 
 if __name__ == "__main__":
     main()
