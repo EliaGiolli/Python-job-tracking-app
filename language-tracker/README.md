@@ -108,10 +108,10 @@ language-tracker/
 │   ├── argparser_helpers.py   # commands and options
 │   ├── command_helpers.py     # one function for each command
 │   ├── input_helpers.py       # questions asked by log
-│   ├── pandas_helpers.py      # load and save the CSV
 │   └── path_const.py          # path of the CSV
 ├── lib/
-│   └── pandas_const.py        # initial data
+│   ├── pandas_const.py        # initial data
+│   └── pandas_helpers.py      # load and save the CSV
 └── docs/                      # requirements and study notes
 ```
 
