@@ -59,7 +59,49 @@ def list_rows(args):
 
 
 def update_rows(args):
-    pass
+    """Change only the fields typed by the user."""
+    df = load_data()
+
+    if args.id not in df["id"].values:
+        print(f"Session {args.id} not found")
+        return
+
+    # collect only the typed options
+    changes = {}
+    for column in ["day", "language", "notes"] + ACTIVITIES:
+        value = getattr(args, column)
+        if value is not None:
+            changes[column] = value
+
+    if not changes:
+        print("No changes detected")
+        return
+
+    # changes the rows with the updated ones
+    for column, value in changes.items():
+        df.loc[df["id"] == args.id, column] = value
+    save_data(df)
+    print("The changes are successfully saved")
 
 def delete_rows(args):
-    pass
+    """Delete a session after asking for confirmation."""
+    df = load_data()
+
+    if args.id not in df["id"].values:
+        print(f"Session {args.id} not found")
+        return
+
+    # show the session before asking
+    session = df[df["id"] == args.id]
+    print(session.to_string(index=False))
+
+    # only "y" deletes, any other answer stops
+    answer = input(f"Delete session {args.id}? [y/N] ")
+    if answer.strip().lower() != "y":
+        print("Nothing was deleted")
+        return
+
+    # keep all the rows except the one with this id
+    df = df[df["id"] != args.id]
+    save_data(df)
+    print(f"Session {args.id} deleted")
