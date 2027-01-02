@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
   
-from src.core.database import SessionDep
+from src.core.dependencies import SessionDep
 from src.core.security import decode_access_token
 from src.features.users import service as user_service
 from src.features.users.models import User

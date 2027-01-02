@@ -1,7 +1,7 @@
 from sqlmodel import Session
 from typing import Annotated
 from fastapi import Depends
-from core.database import engine
+from src.core.database import engine
 
 # Session
 # Session stores the objects in memory and keeps track of any changes needed in the data, 

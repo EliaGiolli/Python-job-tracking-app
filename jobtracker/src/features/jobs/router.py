@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, Query
 from typing import Annotated
-from src.core.database import SessionDep
+from src.core.dependencies import SessionDep
 from src.features.jobs.models import Job, JobCreate, JobUpdate
 from src.features.jobs import service as job_service
 

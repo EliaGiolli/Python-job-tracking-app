@@ -27,6 +27,7 @@ def user_already_exists_handler(request: Request, exc: UserAlreadyExistsError):
 # Health and jobs endpoints
 app.include_router(health_router)
 app.include_router(jobs_router)
+app.include_router(users_router)
 
 def start():
     """Start the server, like app.listen() in Express"""
