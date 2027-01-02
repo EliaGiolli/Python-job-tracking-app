@@ -4,11 +4,12 @@ from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 # DB setup
 from src.core.database import create_db_tables
-# Routes
-from src.routers import health_router
-from src.routers import jobs_router
-# Services
-from src.services.job_service import JobNotFoundError
+# Features
+from src.features.health.router import router as health_router
+from src.features.jobs.router import router as jobs_router
+from src.features.jobs.service import JobNotFoundError
+from src.features.users.router import router as users_router
+from src.features.users.service import UserAlreadyExistsError
 
 # Register create_db_tables as a lifespan dependency on the app. 
 # FastAPI calls it once at startup, before serving requests.
@@ -18,9 +19,15 @@ app = FastAPI(dependencies=[Depends(create_db_tables, scope="lifespan")])
 def job_not_found_handler(request: Request, exc:JobNotFoundError):
     return JSONResponse(status_code=404, content={ "detail": "Job not found" })
 
-# Health and jobs endpoints
-app.include_router(health_router.router)
-app.include_router(jobs_router.router)
+@app.exception_handler(UserAlreadyExistsError)
+def user_already_exists_handler(request: Request, exc: UserAlreadyExistsError):
+    return JSONResponse(status_code=409, content={"detail": "Username or email already registered"})
+
+
+# Health, jobs and users endpoints
+app.include_router(health_router)
+app.include_router(jobs_router)
+app.include_router(users_router)
 
 def start():
     """Start the server, like app.listen() in Express"""

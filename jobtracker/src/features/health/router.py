@@ -1,5 +1,5 @@
 from fastapi import status, APIRouter
-from src.models.health import HealthCheck
+from src.features.health.models import HealthCheck
 
 router = APIRouter(
     prefix="/health",

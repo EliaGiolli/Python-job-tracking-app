@@ -5,3 +5,5 @@ __pycache__
 .venv
 
 database.db
+
+docs/notes.md
