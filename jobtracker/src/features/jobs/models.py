@@ -24,6 +24,8 @@ class JobCreate(JobBase):
 
 class Job(JobBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
+    # The owner comes from the token. It is not in JobCreate, so the client can't choose it
+    user_id: int = Field(foreign_key="user.id", index=True)
 
 class JobUpdate(JobBase):
     """

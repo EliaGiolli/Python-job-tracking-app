@@ -24,7 +24,7 @@ def user_already_exists_handler(request: Request, exc: UserAlreadyExistsError):
     return JSONResponse(status_code=409, content={"detail": "Username or email already registered"})
 
 
-# Health and jobs endpoints
+# Health, jobs and users endpoints
 app.include_router(health_router)
 app.include_router(jobs_router)
 app.include_router(users_router)

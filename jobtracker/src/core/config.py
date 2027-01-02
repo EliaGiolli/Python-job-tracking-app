@@ -9,5 +9,5 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
-# Factory pattern
+# One shared instance (singleton): the .env file is read only once, when the app starts
 settings = Settings()

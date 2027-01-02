@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import EmailStr
 from sqlmodel import Field, SQLModel
 
 class UserBase(SQLModel):
@@ -13,7 +13,7 @@ class User(UserBase, table=True):
 class UserCreate(UserBase):
     password: str = Field(min_length=8)
 
-# This is what the API returns, thus without the id
+# This is what the API returns, thus without the hashed_password
 class UserPublic(UserBase):
     id: int
 
