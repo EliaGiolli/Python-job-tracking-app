@@ -1,6 +1,4 @@
-from sqlmodel import Session, create_engine, SQLModel
-from typing import Annotated
-from fastapi import Depends
+from sqlmodel import create_engine, SQLModel
 import logging
 
 # Uvicorn's logger: its messages are already shown in the terminal
@@ -20,15 +18,3 @@ def create_db_tables():
     SQLModel.metadata.create_all(engine)
     logger.info("Database ready: %s", sqlite_file_db_name)
 
-# Session
-# Session stores the objects in memory and keeps track of any changes needed in the data, 
-# then it uses the engine to communicate with the database.
-
-def get_session():
-    with Session(engine) as session:
-        # yield returns one value at a time and pauses the function. 
-        # When called again, the function resumes execution from where it was paused.
-        yield session
-
-# Annotated simplifies the rest of the code that will use this dependency      
-SessionDep = Annotated[Session, Depends(get_session)]
