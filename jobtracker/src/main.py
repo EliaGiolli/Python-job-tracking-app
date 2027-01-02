@@ -8,6 +8,8 @@ from src.core.database import create_db_tables
 from src.features.health.router import router as health_router
 from src.features.jobs.router import router as jobs_router
 from src.features.jobs.service import JobNotFoundError
+from src.features.users.router import router as users_router
+from src.features.users.service import UserAlreadyExistsError
 
 # Register create_db_tables as a lifespan dependency on the app. 
 # FastAPI calls it once at startup, before serving requests.
@@ -16,6 +18,11 @@ app = FastAPI(dependencies=[Depends(create_db_tables, scope="lifespan")])
 @app.exception_handler(JobNotFoundError)
 def job_not_found_handler(request: Request, exc:JobNotFoundError):
     return JSONResponse(status_code=404, content={ "detail": "Job not found" })
+
+@app.exception_handler(UserAlreadyExistsError)
+def user_already_exists_handler(request: Request, exc: UserAlreadyExistsError):
+    return JSONResponse(status_code=409, content={"detail": "Username or email already registered"})
+
 
 # Health and jobs endpoints
 app.include_router(health_router)
