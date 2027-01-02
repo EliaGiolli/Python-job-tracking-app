@@ -1,8 +1,8 @@
 from fastapi import APIRouter, status, Query
 from typing import Annotated
 from src.core.database import SessionDep
-from src.models.job import Job, JobCreate, JobUpdate
-from src.services import job_service
+from src.features.jobs.models import Job, JobCreate, JobUpdate
+from src.features.jobs import service as job_service
 
 router = APIRouter(
     prefix="/jobs",

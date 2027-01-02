@@ -4,11 +4,10 @@ from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 # DB setup
 from src.core.database import create_db_tables
-# Routes
-from src.routers import health_router
-from src.routers import jobs_router
-# Services
-from src.services.job_service import JobNotFoundError
+# Features
+from src.features.health.router import router as health_router
+from src.features.jobs.router import router as jobs_router
+from src.features.jobs.service import JobNotFoundError
 
 # Register create_db_tables as a lifespan dependency on the app. 
 # FastAPI calls it once at startup, before serving requests.
@@ -19,8 +18,8 @@ def job_not_found_handler(request: Request, exc:JobNotFoundError):
     return JSONResponse(status_code=404, content={ "detail": "Job not found" })
 
 # Health and jobs endpoints
-app.include_router(health_router.router)
-app.include_router(jobs_router.router)
+app.include_router(health_router)
+app.include_router(jobs_router)
 
 def start():
     """Start the server, like app.listen() in Express"""

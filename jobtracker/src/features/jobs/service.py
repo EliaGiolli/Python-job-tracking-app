@@ -1,6 +1,6 @@
 from sqlmodel import Session,select
 from typing import List
-from src.models.job import Job, JobCreate, JobUpdate
+from src.features.jobs.models import Job, JobCreate, JobUpdate
 
 class JobNotFoundError(Exception):
     pass

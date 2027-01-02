@@ -20,7 +20,7 @@
 
 ---
 
-Job Tracker stores the jobs you save or apply to, and lets you create, read, update and delete them over HTTP. It is also a learning project: the code started as a single file and was then [refactored into layers](#-the-refactor-before-and-after).
+Job Tracker stores the jobs you save or apply to, and lets you create, read, update and delete them over HTTP. It is also a learning project: the code started as a single file and was then [refactored into layers](#-the-refactor-before-and-after), grouped by feature.
 
 ## 🚀 Getting started
 
@@ -146,12 +146,12 @@ With the server running, you can try every endpoint from the browser:
 
 ## 🧱 Architecture
 
-Each layer has one responsibility and only calls the one below it.
+The code is grouped by feature: everything about jobs is in `features/jobs/`. Inside a feature, each layer has one responsibility and only calls the one below it.
 
 ```mermaid
 flowchart TD
     Client([Client]) -->|HTTP request| Router
-    Router["<b>routers/</b><br>paths, status codes, input"] --> Service["<b>services/</b><br>queries and job logic"]
+    Router["<b>router.py</b><br>paths, status codes, input"] --> Service["<b>service.py</b><br>queries and job logic"]
     Service --> DB[(SQLite)]
     Service -.->|JobNotFoundError| Handler["<b>main.py</b><br>exception handler"]
     Handler -.->|404| Client
@@ -160,10 +160,12 @@ flowchart TD
 | Layer | Responsibility |
 | :--- | :--- |
 | `main.py` | Creates the app, includes the routers, turns `JobNotFoundError` into a `404`, starts the server with `start()` |
-| `routers/` | Everything about HTTP: paths, status codes, query parameters |
-| `services/` | Reads and writes jobs. Imports nothing from FastAPI |
-| `models/` | The `job` table and the shape of requests and responses |
-| `core/` | Database engine, table creation, the "database ready" log and the session dependency |
+| `features/*/router.py` | Everything about HTTP: paths, status codes, query parameters |
+| `features/jobs/service.py` | Reads and writes jobs. Imports nothing from FastAPI |
+| `features/*/models.py` | The `job` table and the shape of requests and responses |
+| `core/` | Database engine, table creation, the "database ready" log and the session dependency. Shared by the features, never imports from them |
+
+A feature only contains the files it needs: `health` has no logic, so it has no `service.py`.
 
 **One model per purpose.** `JobBase` holds the shared fields, and three classes build on it:
 
@@ -181,14 +183,14 @@ jobtracker/
 │   ├── main.py                 # App, routers and exception handler
 │   ├── core/
 │   │   └── database.py         # Engine, tables and session
-│   ├── models/
-│   │   ├── health.py           # Health check response
-│   │   └── job.py              # Job table and validation models
-│   ├── routers/
-│   │   ├── health_router.py    # GET /health
-│   │   └── jobs_router.py      # /jobs endpoints
-│   └── services/
-│       └── job_service.py      # Job queries and JobNotFoundError
+│   └── features/
+│       ├── health/
+│       │   ├── models.py       # Health check response
+│       │   └── router.py       # GET /health
+│       └── jobs/
+│           ├── models.py       # Job table and validation models
+│           ├── router.py       # /jobs endpoints
+│           └── service.py      # Job queries and JobNotFoundError
 ├── .env.example                # Environment variables template
 ├── pyproject.toml              # Metadata, dependencies and app entrypoint
 └── uv.lock                     # Locked dependency versions
@@ -213,11 +215,14 @@ src/
 
 ```text
 src/
-├── main.py      # app setup
-├── core/        # database
-├── models/      # data
-├── routers/     # HTTP
-└── services/    # logic
+├── main.py            # app setup
+├── core/              # database
+└── features/
+    ├── health/
+    └── jobs/
+        ├── models.py  # data
+        ├── router.py  # HTTP
+        └── service.py # logic
 ```
 
 </td></tr>
@@ -240,12 +245,12 @@ def get_one_job(session: SessionDep, job_id: int) -> Job:
 **After**, each part has its own place:
 
 ```python
-# routers/jobs_router.py: handles HTTP
+# features/jobs/router.py: handles HTTP
 @router.get('/{job_id}', status_code=status.HTTP_200_OK)
 def get_one_job(session: SessionDep, job_id: int) -> Job:
     return job_service.get_job(session, job_id)
 
-# services/job_service.py: finds the job
+# features/jobs/service.py: finds the job
 def get_job(session: Session, job_id: int) -> Job:
     job = session.get(Job, job_id)
     if not job:
