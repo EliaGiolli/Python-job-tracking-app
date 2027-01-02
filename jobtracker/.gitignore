@@ -1,9 +1,0 @@
-.env
-
-__pycache__
-
-.venv
-
-database.db
-
-docs/notes.md
